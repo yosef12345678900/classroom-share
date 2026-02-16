@@ -1,0 +1,15 @@
+body {
+  direction: rtl;
+  font-family: Arial;
+  margin: 20px;
+}
+h1 {
+  color: darkblue;
+}
+button {
+  margin-top: 5px;
+}
+ul {
+  background: #f1f1f1;
+  padding: 10px;
+}

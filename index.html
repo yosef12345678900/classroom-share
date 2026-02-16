@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+  <meta charset="UTF-8">
+  <title>Classroom Share</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Classroom Share</h1>
+
+  <!-- רשימת קבצים -->
+  <div id="file-list">
+    <h3>קבצים שהועלו:</h3>
+    <ul id="files-ul">
+      <!-- הקבצים יטענו כאן דינמית -->
+    </ul>
+  </div>
+
+  <!-- רשימת קישורים -->
+  <div id="link-list" style="margin-top:20px;">
+    <h3>קישורים שהועלו:</h3>
+    <ul id="links-ul">
+      <!-- הקישורים יטענו כאן דינמית -->
+    </ul>
+  </div>
+
+  <!-- כניסת מורה -->
+  <div id="teacher-login" style="margin-top:20px;">
+    <input type="password" id="teacherPassword" placeholder="סיסמת מורה">
+    <button onclick="loginAsTeacher()">התחבר כמורה</button>
+  </div>
+
+  <!-- טופס העלאה למורה בלבד -->
+  <div id="upload-section" style="display:none; margin-top:20px;">
+    <h3>העלה קבצים</h3>
+    <form id="uploadForm" enctype="multipart/form-data">
+      <input type="file" name="files" multiple>
+      <button type="submit">Upload קבצים</button>
+    </form>
+
+    <h3 style="margin-top:10px;">הוסף קישור</h3>
+    <form id="linkForm">
+      <input type="text" id="newLink" placeholder="https://example.com" required>
+      <button type="submit">הוסף קישור</button>
+    </form>
+  </div>
+
+  <script>
+    const TEACHER_PASSWORD = "1234";
+
+    function loginAsTeacher() {
+      const input = document.getElementById("teacherPassword").value;
+      if(input === TEACHER_PASSWORD){
+        alert("ברוך הבא, מורה!");
+        document.getElementById("upload-section").style.display = "block";
+        document.getElementById("teacher-login").style.display = "none";
+      } else {
+        alert("סיסמה שגויה");
+      }
+    }
+
+    // העלאת קבצים
+    const uploadForm = document.getElementById("uploadForm");
+    uploadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(uploadForm);
+      const res = await fetch("/upload", { method: "POST", body: formData });
+      if(res.ok){
+        alert("קובץ הועלה בהצלחה!");
+        loadFiles();
+      } else {
+        alert("שגיאה בהעלאה");
+      }
+    });
+
+    // הוספת קישור
+    const linkForm = document.getElementById("linkForm");
+    linkForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const link = document.getElementById("newLink").value;
+      const res = await fetch("/add-link", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ link })
+      });
+      if(res.ok){
+        document.getElementById("newLink").value = "";
+        loadLinks();
+      } else {
+        alert("שגיאה בהוספת הקישור");
+      }
+    });
+
+    // טעינת קבצים
+    async function loadFiles() {
+      const res = await fetch("/files");
+      const files = await res.json();
+      const ul = document.getElementById("files-ul");
+      ul.innerHTML = "";
+      files.forEach(file => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = "uploads/" + file;
+        a.download = file;
+        a.textContent = file;
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+    }
+
+    // טעינת קישורים
+    async function loadLinks() {
+      const res = await fetch("/links");
+      const links = await res.json();
+      const ul = document.getElementById("links-ul");
+      ul.innerHTML = "";
+      links.forEach(link => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = link;
+        a.target = "_blank";
+        a.textContent = link;
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+    }
+
+    // טעינת הכל בהתחלה
+    loadFiles();
+    loadLinks();
+  </script>
+</body>
+</html>
